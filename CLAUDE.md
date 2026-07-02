@@ -1,5 +1,11 @@
 @AGENTS.md
 
+# What this project is
+
+The full project description — what the app is and the end goal — lives in [README.md](README.md). **Read it first.**
+
+In short: a "paint to 3D model" demo. The user paints a drawing on a canvas with a brush, then the drawing is exported to PNG, recognised by an image model, turned into a prompt, sent to a text-to-3D generator, and revealed in the scene with an animation. See the README for the full user flow and pipeline.
+
 # Verifying a feature
 
 When you finish building a feature, verify it with **only** these two checks if you feel necessary:
