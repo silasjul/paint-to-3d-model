@@ -1,12 +1,17 @@
 import { create } from 'zustand';
-import { CUBE_DEFAULTS, type CubeConfig } from '@/configs/cubeConfig';
+import { MODELS_DEFAULTS, type ModelsConfig } from '@/configs/modelsConfig';
+import { HDRI_DEFAULTS, type HdriConfig } from '@/configs/hdriConfig';
 
 interface LevaState {
-  cube: CubeConfig;
-  setCube: (cube: CubeConfig) => void;
+  models: ModelsConfig;
+  setModels: (models: ModelsConfig) => void;
+  hdri: HdriConfig;
+  setHdri: (hdri: HdriConfig) => void;
 }
 
 export const useLevaStore = create<LevaState>((set) => ({
-  cube: CUBE_DEFAULTS,
-  setCube: (cube) => set({ cube }),
+  models: MODELS_DEFAULTS,
+  setModels: (models) => set({ models }),
+  hdri: HDRI_DEFAULTS,
+  setHdri: (hdri) => set({ hdri }),
 }));
