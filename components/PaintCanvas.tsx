@@ -8,7 +8,6 @@ import {
   PAINT_CANVAS_POSITION,
   PAINT_CANVAS_WIDTH,
 } from '@/configs/paintConfig';
-import { useLevaStore } from '@/stores/levaStore';
 import { usePaintStore, type StrokePoint } from '@/stores/paintStore';
 import GooPaint from './GooPaint';
 
@@ -44,9 +43,8 @@ export default function PaintCanvas() {
     if (!state.paintMode) return;
     if (state.strokes.length >= MAX_PAINT_STROKES || rawPointCount() >= RAW_POINT_BUDGET) return;
     e.stopPropagation();
-    const { color, size } = useLevaStore.getState().paint;
     state.setBrushTarget([e.point.x, e.point.y, e.point.z]);
-    state.startStroke(color, size, toStrokePoint(e));
+    state.startStroke(state.brushColor, state.brushSize, toStrokePoint(e));
   };
 
   const handlePointerMove = (e: ThreeEvent<PointerEvent>) => {

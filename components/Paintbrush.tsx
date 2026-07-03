@@ -11,9 +11,10 @@ import { useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { GLTF } from 'three-stdlib'
 import type { ThreeElements } from '@react-three/fiber'
-import { PAINT_DEFAULTS } from '@/configs/paintConfig'
+import { DEFAULT_BRUSH_COLOR } from '@/configs/paintConfig'
 import { PAINTBRUSH_DEFAULTS } from '@/configs/paintbrushConfig'
 import { useLevaStore } from '@/stores/levaStore'
+import { usePaintStore } from '@/stores/paintStore'
 
 type GLTFResult = GLTF & {
   nodes: {
@@ -28,7 +29,7 @@ type GLTFResult = GLTF & {
 export function Model(props: ThreeElements['group']) {
   const { nodes, materials } = useGLTF('/paintbrush.glb') as unknown as GLTFResult
 
-  const paintColor = useMemo(() => ({ value: new THREE.Color(PAINT_DEFAULTS.color) }), [])
+  const paintColor = useMemo(() => ({ value: new THREE.Color(DEFAULT_BRUSH_COLOR) }), [])
   // Fraction of the hairs, measured from the tip, covered by the paint tint.
   const tintCoverage = useMemo(() => ({ value: PAINTBRUSH_DEFAULTS.tintCoverage }), [])
 
@@ -70,9 +71,8 @@ export function Model(props: ThreeElements['group']) {
   }, [nodes, materials, paintColor, tintCoverage])
 
   useFrame(() => {
-    const { paint, paintbrush } = useLevaStore.getState()
-    paintColor.value.set(paint.color)
-    tintCoverage.value = paintbrush.tintCoverage
+    paintColor.value.set(usePaintStore.getState().brushColor)
+    tintCoverage.value = useLevaStore.getState().paintbrush.tintCoverage
   })
 
   return (

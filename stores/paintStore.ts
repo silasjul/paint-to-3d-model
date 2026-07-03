@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { DEFAULT_BRUSH_COLOR, DEFAULT_BRUSH_SIZE } from '@/configs/paintConfig';
 
 export type StrokePoint = {
   position: [number, number, number];
@@ -17,6 +18,10 @@ interface PaintState {
   strokes: Stroke[];
   currentStroke: Stroke | null;
   brushTarget: [number, number, number] | null;
+  brushColor: string;
+  brushSize: number;
+  setBrushColor: (brushColor: string) => void;
+  setBrushSize: (brushSize: number) => void;
   setBrushTarget: (brushTarget: [number, number, number]) => void;
   togglePaintMode: () => void;
   startStroke: (color: string, size: number, point: StrokePoint) => void;
@@ -37,6 +42,10 @@ export const usePaintStore = create<PaintState>((set) => ({
   strokes: [],
   currentStroke: null,
   brushTarget: null,
+  brushColor: DEFAULT_BRUSH_COLOR,
+  brushSize: DEFAULT_BRUSH_SIZE,
+  setBrushColor: (brushColor) => set({ brushColor }),
+  setBrushSize: (brushSize) => set({ brushSize }),
   setBrushTarget: (brushTarget) => set({ brushTarget }),
   togglePaintMode: () =>
     set((s) => ({ paintMode: !s.paintMode, ...finishStroke(s) })),
