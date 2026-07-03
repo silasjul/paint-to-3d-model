@@ -1,8 +1,7 @@
 export type HdriConfig = {
   background: boolean;
-  blur: number;
+  exposure: number;
   intensity: number;
-  rotationY: number;
   ground: boolean;
   groundHeight: number;
   groundRadius: number;
@@ -11,11 +10,10 @@ export type HdriConfig = {
 
 export const HDRI_DEFAULTS: HdriConfig = {
   background: true,
-  blur: 0,
-  intensity: 1,
-  rotationY: 0,
+  exposure: 2,
+  intensity: 1.5,
   ground: true,
-  groundHeight: 8,
-  groundRadius: 60,
-  groundScale: 100,
+  groundHeight: 10.5,
+  groundRadius: 62,
+  groundScale: 36,
 };

@@ -1,60 +1,88 @@
-'use client'
+"use client";
 
-import { Suspense } from 'react'
-import { Canvas } from '@react-three/fiber'
-import { Environment, OrbitControls } from '@react-three/drei'
-import { MathUtils } from 'three'
-import { useLevaStore } from '@/stores/levaStore'
-import { Model as CanvasStand } from './CanvasStand'
-import { Model as Paintbrush } from './Paintbrush'
+import { Suspense, useEffect, useState } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { Center, Environment, OrbitControls } from "@react-three/drei";
+import { MathUtils, ReinhardToneMapping } from "three";
+import { useLevaStore } from "@/stores/levaStore";
+import { Model as Paintbrush } from "./Paintbrush";
 
-const deg = MathUtils.degToRad
+const deg = MathUtils.degToRad;
 
 function Hdri() {
-  const { background, blur, intensity, rotationY, ground, groundHeight, groundRadius, groundScale } =
-    useLevaStore((s) => s.hdri)
+  const {
+    background,
+    exposure,
+    intensity,
+    ground,
+    groundHeight,
+    groundRadius,
+    groundScale,
+  } = useLevaStore((s) => s.hdri);
+
+  useFrame(({ gl }) => {
+    gl.toneMappingExposure = exposure;
+  });
 
   return (
     <Environment
       files="/garden_4k.hdr"
       background={background}
-      backgroundBlurriness={blur}
       environmentIntensity={intensity}
-      backgroundRotation={[0, deg(rotationY), 0]}
-      environmentRotation={[0, deg(rotationY), 0]}
-      ground={ground ? { height: groundHeight, radius: groundRadius, scale: groundScale } : false}
+      ground={
+        ground
+          ? { height: groundHeight, radius: groundRadius, scale: groundScale }
+          : false
+      }
     />
-  )
+  );
 }
 
-function Models() {
-  const { canvasStand, paintbrush } = useLevaStore((s) => s.models)
+function Brush() {
+  const paintbrush = useLevaStore((s) => s.paintbrush);
 
   return (
-    <>
-      <CanvasStand
-        scale={canvasStand.scale}
-        position={[canvasStand.offsetX, canvasStand.offsetY, canvasStand.offsetZ]}
-        rotation={[deg(canvasStand.rotationX), deg(canvasStand.rotationY), deg(canvasStand.rotationZ)]}
-      />
-      <Paintbrush
-        scale={paintbrush.scale}
-        position={[paintbrush.offsetX, paintbrush.offsetY, paintbrush.offsetZ]}
-        rotation={[deg(paintbrush.rotationX), deg(paintbrush.rotationY), deg(paintbrush.rotationZ)]}
-      />
-    </>
-  )
+    <group
+      scale={paintbrush.scale}
+      position={[paintbrush.offsetX, paintbrush.offsetY, paintbrush.offsetZ]}
+      rotation={[
+        deg(paintbrush.rotationX),
+        deg(paintbrush.rotationY),
+        deg(paintbrush.rotationZ),
+      ]}
+    >
+      <Center>
+        <Paintbrush />
+      </Center>
+    </group>
+  );
 }
 
 export default function Scene() {
+  const [orbitEnabled, setOrbitEnabled] = useState(true);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.code === "Space") {
+        e.preventDefault();
+        setOrbitEnabled((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   return (
-    <Canvas camera={{ position: [0, 1.6, 5], fov: 50 }}>
+    <Canvas
+      camera={{ position: [0, 5, -6], fov: 50 }}
+      gl={{ toneMapping: ReinhardToneMapping }}
+    >
       <Suspense fallback={null}>
         <Hdri />
-        <Models />
+        <Brush />
       </Suspense>
       <directionalLight position={[5, 8, 5]} intensity={1} />
-      <OrbitControls target={[0, 1, 0]} />
+      <OrbitControls target={[0, 5, 0]} enabled={orbitEnabled} />
     </Canvas>
-  )
+  );
 }
