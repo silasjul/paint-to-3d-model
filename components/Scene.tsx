@@ -1,13 +1,13 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Center, Environment, OrbitControls } from "@react-three/drei";
-import { MathUtils, ReinhardToneMapping } from "three";
+import { Environment, OrbitControls } from "@react-three/drei";
+import { ReinhardToneMapping } from "three";
 import { useLevaStore } from "@/stores/levaStore";
-import { Model as Paintbrush } from "./Paintbrush";
-
-const deg = MathUtils.degToRad;
+import { usePaintStore } from "@/stores/paintStore";
+import Brush from "./Brush";
+import PaintCanvas from "./PaintCanvas";
 
 function Hdri() {
   const {
@@ -38,34 +38,14 @@ function Hdri() {
   );
 }
 
-function Brush() {
-  const paintbrush = useLevaStore((s) => s.paintbrush);
-
-  return (
-    <group
-      scale={paintbrush.scale}
-      position={[paintbrush.offsetX, paintbrush.offsetY, paintbrush.offsetZ]}
-      rotation={[
-        deg(paintbrush.rotationX),
-        deg(paintbrush.rotationY),
-        deg(paintbrush.rotationZ),
-      ]}
-    >
-      <Center>
-        <Paintbrush />
-      </Center>
-    </group>
-  );
-}
-
 export default function Scene() {
-  const [orbitEnabled, setOrbitEnabled] = useState(true);
+  const paintMode = usePaintStore((s) => s.paintMode);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.code === "Space") {
         e.preventDefault();
-        setOrbitEnabled((prev) => !prev);
+        usePaintStore.getState().togglePaintMode();
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -81,8 +61,9 @@ export default function Scene() {
         <Hdri />
         <Brush />
       </Suspense>
+      <PaintCanvas />
       <directionalLight position={[5, 8, 5]} intensity={1} />
-      <OrbitControls target={[0, 5, 0]} enabled={orbitEnabled} />
+      <OrbitControls target={[0, 5, 0]} enabled={!paintMode} />
     </Canvas>
   );
 }

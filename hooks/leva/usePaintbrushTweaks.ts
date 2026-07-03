@@ -6,21 +6,70 @@ import { useLevaStore } from '@/stores/levaStore';
 export function usePaintbrushTweaks() {
   const setPaintbrush = useLevaStore((s) => s.setPaintbrush);
 
-  const { scale, offsetX, offsetY, offsetZ, rotationX, rotationY, rotationZ } = useControls(
+  const {
+    scale,
+    restOffsetX,
+    restOffsetY,
+    restOffsetZ,
+    restRotationX,
+    restRotationY,
+    restRotationZ,
+    paintRotationX,
+    paintRotationY,
+    paintRotationZ,
+    tipLength,
+    tipDip,
+    tintCoverage,
+  } = useControls(
     'Paintbrush',
     {
       scale: { value: PAINTBRUSH_DEFAULTS.scale, min: 0.001, max: 2, step: 0.001 },
-      offsetX: { value: PAINTBRUSH_DEFAULTS.offsetX, min: -10, max: 10, step: 0.01, label: 'x offset' },
-      offsetY: { value: PAINTBRUSH_DEFAULTS.offsetY, min: -10, max: 10, step: 0.01, label: 'y offset' },
-      offsetZ: { value: PAINTBRUSH_DEFAULTS.offsetZ, min: -10, max: 10, step: 0.01, label: 'z offset' },
-      rotationX: { value: PAINTBRUSH_DEFAULTS.rotationX, min: -180, max: 180, step: 1, label: 'rotation x' },
-      rotationY: { value: PAINTBRUSH_DEFAULTS.rotationY, min: -180, max: 180, step: 1, label: 'rotation y' },
-      rotationZ: { value: PAINTBRUSH_DEFAULTS.rotationZ, min: -180, max: 180, step: 1, label: 'rotation z' },
+      restOffsetX: { value: PAINTBRUSH_DEFAULTS.restOffsetX, min: -5, max: 5, step: 0.01, label: 'rest x' },
+      restOffsetY: { value: PAINTBRUSH_DEFAULTS.restOffsetY, min: -5, max: 5, step: 0.01, label: 'rest y' },
+      restOffsetZ: { value: PAINTBRUSH_DEFAULTS.restOffsetZ, min: -10, max: 0, step: 0.01, label: 'rest z' },
+      restRotationX: { value: PAINTBRUSH_DEFAULTS.restRotationX, min: -180, max: 180, step: 1, label: 'rest rot x' },
+      restRotationY: { value: PAINTBRUSH_DEFAULTS.restRotationY, min: -180, max: 180, step: 1, label: 'rest rot y' },
+      restRotationZ: { value: PAINTBRUSH_DEFAULTS.restRotationZ, min: -180, max: 180, step: 1, label: 'rest rot z' },
+      paintRotationX: { value: PAINTBRUSH_DEFAULTS.paintRotationX, min: -180, max: 180, step: 1, label: 'paint rot x' },
+      paintRotationY: { value: PAINTBRUSH_DEFAULTS.paintRotationY, min: -180, max: 180, step: 1, label: 'paint rot y' },
+      paintRotationZ: { value: PAINTBRUSH_DEFAULTS.paintRotationZ, min: -180, max: 180, step: 1, label: 'paint rot z' },
+      tipLength: { value: PAINTBRUSH_DEFAULTS.tipLength, min: 0, max: 2, step: 0.01, label: 'tip length' },
+      tipDip: { value: PAINTBRUSH_DEFAULTS.tipDip, min: 0, max: 2, step: 0.005, label: 'tip dip' },
+      tintCoverage: { value: PAINTBRUSH_DEFAULTS.tintCoverage, min: 0, max: 4, step: 0.01, label: 'tint coverage' },
     },
     { collapsed: true }
   );
 
   useEffect(() => {
-    setPaintbrush({ scale, offsetX, offsetY, offsetZ, rotationX, rotationY, rotationZ });
-  }, [setPaintbrush, scale, offsetX, offsetY, offsetZ, rotationX, rotationY, rotationZ]);
+    setPaintbrush({
+      scale,
+      restOffsetX,
+      restOffsetY,
+      restOffsetZ,
+      restRotationX,
+      restRotationY,
+      restRotationZ,
+      paintRotationX,
+      paintRotationY,
+      paintRotationZ,
+      tipLength,
+      tipDip,
+      tintCoverage,
+    });
+  }, [
+    setPaintbrush,
+    scale,
+    restOffsetX,
+    restOffsetY,
+    restOffsetZ,
+    restRotationX,
+    restRotationY,
+    restRotationZ,
+    paintRotationX,
+    paintRotationY,
+    paintRotationZ,
+    tipLength,
+    tipDip,
+    tintCoverage,
+  ]);
 }

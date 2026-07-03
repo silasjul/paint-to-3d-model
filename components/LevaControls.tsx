@@ -4,10 +4,12 @@ import { useEffect, useState } from 'react';
 import { Leva } from 'leva';
 import { usePaintbrushTweaks } from '@/hooks/leva/usePaintbrushTweaks';
 import { useHdriTweaks } from '@/hooks/leva/useHdriTweaks';
+import { usePaintTweaks } from '@/hooks/leva/usePaintTweaks';
 
 export default function LevaControls() {
   usePaintbrushTweaks();
   useHdriTweaks();
+  usePaintTweaks();
 
   const [hidden, setHidden] = useState(false);
 
