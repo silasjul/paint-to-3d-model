@@ -1,96 +1,119 @@
 'use client';
 
-import { Trash2 } from 'lucide-react';
+import { Orbit, Trash2 } from 'lucide-react';
 import { BRUSH_COLORS, BRUSH_SIZES } from '@/configs/paintConfig';
 import { usePaintStore } from '@/stores/paintStore';
+import { useLevaStore } from '@/stores/levaStore';
 import LiquidGlass from './LiquidGlass';
 
-// Tuned in the glass-demo project's Leva panel; keep in sync with that look.
-const GLASS = {
-  displacementScale: 58,
-  blurAmount: 0.06,
-  saturation: 150,
-  aberrationIntensity: 1,
-  cornerRadius: 999,
-  darken: 0.2,
-  edgeWidth: 1,
-  edgeIntensity: 0.4,
-  edgeAngle: 208,
-  edgeSpread: 25,
-  edgeBase: 0,
-};
-
-const SIZE_DOT_PX = { Small: 6, Medium: 10, Large: 15 } as const;
+const SIZE_DOT_PX = { Small: 5, Medium: 9, Large: 14 } as const;
 
 function Divider() {
-  return <span aria-hidden className="h-6 w-px shrink-0 bg-white/20" />;
+  return <span aria-hidden className="mx-3 h-5 w-px shrink-0 rounded-full bg-white/25" />;
+}
+
+function ColorPalette() {
+  const brushColor = usePaintStore((s) => s.brushColor);
+
+  return (
+    <div className="flex h-9 items-center gap-2.5" role="group" aria-label="Paint colors">
+      {BRUSH_COLORS.map((color) => (
+        <button
+          key={color}
+          type="button"
+          aria-label={`Paint with ${color}`}
+          aria-pressed={brushColor === color}
+          onClick={() => usePaintStore.getState().setBrushColor(color)}
+          className={`h-6 w-6 shrink-0 cursor-pointer rounded-full shadow-[0_1px_4px_rgba(0,0,0,0.3)] transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/80 ${
+            brushColor === color ? 'scale-125 ring-2 ring-white' : 'ring-1 ring-white/30 hover:scale-110'
+          }`}
+          style={{
+            background: `radial-gradient(120% 120% at 30% 25%, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 45%), ${color}`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function BrushSizes() {
+  const brushSize = usePaintStore((s) => s.brushSize);
+
+  return (
+    <div className="flex items-center gap-1" role="group" aria-label="Brush size">
+      {BRUSH_SIZES.map(({ label, value }) => (
+        <button
+          key={label}
+          type="button"
+          title={`${label} brush`}
+          aria-label={`${label} brush`}
+          aria-pressed={brushSize === value}
+          onClick={() => usePaintStore.getState().setBrushSize(value)}
+          className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white/80 ${
+            brushSize === value ? 'bg-white/20' : ''
+          }`}
+        >
+          <span
+            className={`rounded-full transition ${brushSize === value ? 'bg-white' : 'bg-white/50'}`}
+            style={{ width: SIZE_DOT_PX[label], height: SIZE_DOT_PX[label] }}
+          />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function OrbitToggle() {
+  const paintMode = usePaintStore((s) => s.paintMode);
+
+  return (
+    <button
+      type="button"
+      title="Move camera (Space)"
+      aria-label="Move camera"
+      aria-pressed={!paintMode}
+      onClick={() => usePaintStore.getState().togglePaintMode()}
+      className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition focus-visible:outline-2 focus-visible:outline-white/80 ${
+        !paintMode ? 'bg-white/25 text-white' : 'text-white/60 hover:bg-white/10 hover:text-white/90'
+      }`}
+    >
+      <Orbit size={17} />
+    </button>
+  );
+}
+
+function ClearButton() {
+  return (
+    <button
+      type="button"
+      title="Clear canvas"
+      aria-label="Clear canvas"
+      onClick={() => usePaintStore.getState().clearStrokes()}
+      className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-white/70 transition hover:bg-red-400/20 hover:text-red-200 focus-visible:outline-2 focus-visible:outline-white/80"
+    >
+      <Trash2 size={17} />
+    </button>
+  );
 }
 
 export default function PaintToolbar() {
-  const paintMode = usePaintStore((s) => s.paintMode);
-  const brushColor = usePaintStore((s) => s.brushColor);
-  const brushSize = usePaintStore((s) => s.brushSize);
-
-  return null;
+  const glass = useLevaStore((s) => s.glassCard);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-6 z-10 flex justify-center">
-      <div className="pointer-events-auto">
-        <LiquidGlass {...GLASS} padding="10px 20px">
-          <div className="flex items-center gap-4 font-sans">
-            <div className="flex items-center gap-2" role="group" aria-label="Paint colors">
-              {BRUSH_COLORS.map((color) => (
-                <button
-                  key={color}
-                  type="button"
-                  aria-label={`Paint with ${color}`}
-                  aria-pressed={brushColor === color}
-                  onClick={() => usePaintStore.getState().setBrushColor(color)}
-                  className={`h-6.5 w-6.5 shrink-0 cursor-pointer rounded-full transition-all duration-150 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/80 ${
-                    brushColor === color
-                      ? 'scale-110 ring-2 ring-white'
-                      : 'ring-1 ring-white/30'
-                  }`}
-                  style={{
-                    background: `radial-gradient(120% 120% at 30% 25%, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 45%), ${color}`,
-                  }}
-                />
-              ))}
-            </div>
-
+    <div className="pointer-events-none fixed inset-x-0 bottom-7 z-10 flex justify-center">
+      <div className="pointer-events-auto flex items-center gap-3">
+        <LiquidGlass {...glass} padding="10px 20px">
+          <div className="flex items-center">
+            <ColorPalette />
             <Divider />
-
-            <div className="flex items-center gap-1" role="group" aria-label="Brush size">
-              {BRUSH_SIZES.map(({ label, value }) => (
-                <button
-                  key={label}
-                  type="button"
-                  aria-label={`${label} brush`}
-                  aria-pressed={brushSize === value}
-                  onClick={() => usePaintStore.getState().setBrushSize(value)}
-                  className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white/80 ${
-                    brushSize === value ? 'bg-white/20' : ''
-                  }`}
-                >
-                  <span
-                    className={`rounded-full transition ${brushSize === value ? 'bg-white' : 'bg-white/50'}`}
-                    style={{ width: SIZE_DOT_PX[label], height: SIZE_DOT_PX[label] }}
-                  />
-                </button>
-              ))}
-            </div>
-
+            <BrushSizes />
             <Divider />
-
-            <button
-              type="button"
-              aria-label="Clear canvas"
-              onClick={() => usePaintStore.getState().clearStrokes()}
-              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-white/75 transition hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-white/80"
-            >
-              <Trash2 size={17} />
-            </button>
+            <OrbitToggle />
           </div>
+        </LiquidGlass>
+
+        <LiquidGlass {...glass} padding="10px">
+          <ClearButton />
         </LiquidGlass>
       </div>
     </div>

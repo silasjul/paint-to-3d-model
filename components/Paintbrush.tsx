@@ -6,7 +6,7 @@ the currently selected paint color.
 */
 
 import * as THREE from 'three'
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import { useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { GLTF } from 'three-stdlib'
@@ -29,9 +29,9 @@ type GLTFResult = GLTF & {
 export function Model(props: ThreeElements['group']) {
   const { nodes, materials } = useGLTF('/paintbrush.glb') as unknown as GLTFResult
 
-  const paintColor = useMemo(() => ({ value: new THREE.Color(DEFAULT_BRUSH_COLOR) }), [])
+  const paintColor = useRef({ value: new THREE.Color(DEFAULT_BRUSH_COLOR) })
   // Fraction of the hairs, measured from the tip, covered by the paint tint.
-  const tintCoverage = useMemo(() => ({ value: PAINTBRUSH_DEFAULTS.tintCoverage }), [])
+  const tintCoverage = useRef({ value: PAINTBRUSH_DEFAULTS.tintCoverage })
 
   const hairMaterial = useMemo(() => {
     const geometry = nodes.brushhairs.geometry
@@ -42,8 +42,8 @@ export function Model(props: ThreeElements['group']) {
 
     const material = materials.PaintBrush3.clone()
     material.onBeforeCompile = (shader) => {
-      shader.uniforms.uPaintColor = paintColor
-      shader.uniforms.uTintCoverage = tintCoverage
+      shader.uniforms.uPaintColor = paintColor.current
+      shader.uniforms.uTintCoverage = tintCoverage.current
       shader.vertexShader = shader.vertexShader
         .replace(
           '#include <common>',
@@ -68,11 +68,11 @@ export function Model(props: ThreeElements['group']) {
         )
     }
     return material
-  }, [nodes, materials, paintColor, tintCoverage])
+  }, [nodes, materials])
 
   useFrame(() => {
-    paintColor.value.set(usePaintStore.getState().brushColor)
-    tintCoverage.value = useLevaStore.getState().paintbrush.tintCoverage
+    paintColor.current.value.set(usePaintStore.getState().brushColor)
+    tintCoverage.current.value = useLevaStore.getState().paintbrush.tintCoverage
   })
 
   return (

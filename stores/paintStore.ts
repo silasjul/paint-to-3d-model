@@ -23,6 +23,7 @@ interface PaintState {
   setBrushColor: (brushColor: string) => void;
   setBrushSize: (brushSize: number) => void;
   setBrushTarget: (brushTarget: [number, number, number]) => void;
+  setPaintMode: (paintMode: boolean) => void;
   togglePaintMode: () => void;
   startStroke: (color: string, size: number, point: StrokePoint) => void;
   addPoint: (point: StrokePoint) => void;
@@ -38,7 +39,7 @@ const finishStroke = (s: Pick<PaintState, 'strokes' | 'currentStroke'>) =>
     : {};
 
 export const usePaintStore = create<PaintState>((set) => ({
-  paintMode: false,
+  paintMode: true,
   strokes: [],
   currentStroke: null,
   brushTarget: null,
@@ -47,6 +48,7 @@ export const usePaintStore = create<PaintState>((set) => ({
   setBrushColor: (brushColor) => set({ brushColor }),
   setBrushSize: (brushSize) => set({ brushSize }),
   setBrushTarget: (brushTarget) => set({ brushTarget }),
+  setPaintMode: (paintMode) => set((s) => ({ paintMode, ...finishStroke(s) })),
   togglePaintMode: () =>
     set((s) => ({ paintMode: !s.paintMode, ...finishStroke(s) })),
   startStroke: (color, size, point) =>

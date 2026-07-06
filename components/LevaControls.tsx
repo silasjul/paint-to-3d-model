@@ -5,11 +5,13 @@ import { Leva } from 'leva';
 import { usePaintbrushTweaks } from '@/hooks/leva/usePaintbrushTweaks';
 import { useHdriTweaks } from '@/hooks/leva/useHdriTweaks';
 import { usePaintTweaks } from '@/hooks/leva/usePaintTweaks';
+import { useGlassCardTweaks } from '@/hooks/leva/useGlassCardTweaks';
 
 export default function LevaControls() {
   usePaintbrushTweaks();
   useHdriTweaks();
   usePaintTweaks();
+  useGlassCardTweaks();
 
   const [hidden, setHidden] = useState(false);
 
