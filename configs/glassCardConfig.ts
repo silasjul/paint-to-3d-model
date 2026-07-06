@@ -31,9 +31,9 @@ export const GLASS_CARD_DEFAULTS: GlassCardConfig = {
   overLight: false,
   darken: 0.1,
 
-  edgeWidth: 1.5,
-  edgeIntensity: 0.5,
-  edgeAngle: 208,
-  edgeSpread: 25,
-  edgeBase: 0.22,
+  edgeWidth: 1,
+  edgeIntensity: 0.25,
+  edgeAngle: 226,
+  edgeSpread: 19.5,
+  edgeBase: 0,
 };

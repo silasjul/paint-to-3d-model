@@ -1,9 +1,11 @@
 'use client';
 
-import { Orbit, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { Check, LoaderCircle, Orbit, Trash2 } from 'lucide-react';
 import { BRUSH_COLORS, BRUSH_SIZES } from '@/configs/paintConfig';
 import { usePaintStore } from '@/stores/paintStore';
 import { useLevaStore } from '@/stores/levaStore';
+import { exportPaintingToPng } from '@/lib/exportPainting';
 import LiquidGlass from './LiquidGlass';
 
 const SIZE_DOT_PX = { Small: 5, Medium: 9, Large: 14 } as const;
@@ -96,6 +98,45 @@ function ClearButton() {
   );
 }
 
+function SendButton() {
+  const [sending, setSending] = useState(false);
+  const hasPaint = usePaintStore((s) => s.strokes.length > 0 || s.currentStroke !== null);
+
+  const handleSend = async () => {
+    const dataUrl = exportPaintingToPng();
+    if (!dataUrl) return;
+    setSending(true);
+    try {
+      const res = await fetch('/api/analyze-painting', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dataUrl }),
+      });
+      const body = await res.text();
+      if (!res.ok) {
+        console.error(`Analysis failed (${res.status}):`, body);
+        return;
+      }
+      console.log('Analysis result:', JSON.parse(body));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      title="Send drawing"
+      aria-label="Send drawing"
+      disabled={!hasPaint || sending}
+      onClick={handleSend}
+      className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-white/80 transition enabled:hover:bg-emerald-400/25 enabled:hover:text-emerald-100 focus-visible:outline-2 focus-visible:outline-white/80 disabled:cursor-default disabled:text-white/30"
+    >
+      {sending ? <LoaderCircle size={17} className="animate-spin" /> : <Check size={17} />}
+    </button>
+  );
+}
+
 export default function PaintToolbar() {
   const glass = useLevaStore((s) => s.glassCard);
 
@@ -114,6 +155,10 @@ export default function PaintToolbar() {
 
         <LiquidGlass {...glass} padding="10px">
           <ClearButton />
+        </LiquidGlass>
+
+        <LiquidGlass {...glass} padding="10px">
+          <SendButton />
         </LiquidGlass>
       </div>
     </div>
