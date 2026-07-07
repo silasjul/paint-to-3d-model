@@ -59,8 +59,9 @@ export default function Scene() {
 
   return (
     <Canvas
-      camera={{ position: [0, 5, -6], fov: 50 }}
+      camera={{ position: [0, 5, -9.5], fov: 50 }}
       gl={{ toneMapping: ReinhardToneMapping }}
+      onCreated={({ camera }) => camera.lookAt(0, 5, 0)}
     >
       <Suspense fallback={null}>
         <Hdri />

@@ -27,8 +27,8 @@ export const BRUSH_SIZES = [
 export const DEFAULT_BRUSH_COLOR = '#e63946';
 export const DEFAULT_BRUSH_SIZE = 0.045;
 
-export const PAINT_CANVAS_WIDTH = 7;
-export const PAINT_CANVAS_HEIGHT = 4.5;
+export const PAINT_CANVAS_WIDTH = 12;
+export const PAINT_CANVAS_HEIGHT = 7.5;
 export const PAINT_CANVAS_POSITION: [number, number, number] = [0, 5, 0];
 
 export const MAX_PAINT_POINTS = 1024;

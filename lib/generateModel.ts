@@ -15,7 +15,9 @@ export async function generateModel(dataUrl: string) {
   store().beginGeneration();
 
   try {
-    const { prompt } = await postJson('/api/analyze-painting', { dataUrl });
+    const analysis = await postJson('/api/analyze-painting', { dataUrl });
+    console.log('Claude analysis:', analysis);
+    const { prompt } = analysis;
     if (!live()) return;
     store().setProgress(8);
 
