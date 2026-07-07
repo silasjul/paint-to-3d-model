@@ -9,6 +9,7 @@ import {
   PAINT_CANVAS_WIDTH,
 } from '@/configs/paintConfig';
 import { usePaintStore, type StrokePoint } from '@/stores/paintStore';
+import { useGenerationStore } from '@/stores/generationStore';
 import GooPaint from './GooPaint';
 
 const MIN_POINT_DISTANCE = 0.06;
@@ -30,17 +31,19 @@ function rawPointCount() {
 
 export default function PaintCanvas() {
   const paintMode = usePaintStore((s) => s.paintMode);
+  const phase = useGenerationStore((s) => s.phase);
 
   useEffect(() => {
-    document.body.style.cursor = paintMode ? 'crosshair' : '';
+    document.body.style.cursor = paintMode && phase === 'painting' ? 'crosshair' : '';
     return () => {
       document.body.style.cursor = '';
     };
-  }, [paintMode]);
+  }, [paintMode, phase]);
 
   const handlePointerDown = (e: ThreeEvent<PointerEvent>) => {
     const state = usePaintStore.getState();
     if (!state.paintMode) return;
+    if (useGenerationStore.getState().phase !== 'painting') return;
     if (state.strokes.length >= MAX_PAINT_STROKES || rawPointCount() >= RAW_POINT_BUDGET) return;
     e.stopPropagation();
     state.setBrushTarget([e.point.x, e.point.y, e.point.z]);

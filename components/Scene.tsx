@@ -6,8 +6,10 @@ import { Environment, OrbitControls } from "@react-three/drei";
 import { ReinhardToneMapping } from "three";
 import { useLevaStore } from "@/stores/levaStore";
 import { usePaintStore } from "@/stores/paintStore";
+import { useGenerationStore } from "@/stores/generationStore";
 import Brush from "./Brush";
 import PaintCanvas from "./PaintCanvas";
+import GeneratedModel from "./GeneratedModel";
 
 function Hdri() {
   const {
@@ -40,10 +42,13 @@ function Hdri() {
 
 export default function Scene() {
   const paintMode = usePaintStore((s) => s.paintMode);
+  const phase = useGenerationStore((s) => s.phase);
+  const modelUrl = useGenerationStore((s) => s.modelUrl);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.code === "Space") {
+        if (useGenerationStore.getState().phase !== "painting") return;
         e.preventDefault();
         usePaintStore.getState().togglePaintMode();
       }
@@ -59,11 +64,19 @@ export default function Scene() {
     >
       <Suspense fallback={null}>
         <Hdri />
-        <Brush />
+        {phase === "painting" && <Brush />}
       </Suspense>
+      {modelUrl && (
+        <Suspense fallback={null}>
+          <GeneratedModel key={modelUrl} url={modelUrl} />
+        </Suspense>
+      )}
       <PaintCanvas />
       <directionalLight position={[5, 8, 5]} intensity={1} />
-      <OrbitControls target={[0, 5, 0]} enabled={!paintMode} />
+      <OrbitControls
+        target={[0, 5, 0]}
+        enabled={!paintMode || phase !== "painting"}
+      />
     </Canvas>
   );
 }

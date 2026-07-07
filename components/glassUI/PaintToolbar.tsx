@@ -1,11 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { Check, LoaderCircle, Orbit, Trash2 } from 'lucide-react';
 import { BRUSH_COLORS, BRUSH_SIZES } from '@/configs/paintConfig';
 import { usePaintStore } from '@/stores/paintStore';
 import { useLevaStore } from '@/stores/levaStore';
+import { useGenerationStore, type GenerationStage } from '@/stores/generationStore';
 import { exportPaintingToPng } from '@/lib/exportPainting';
+import { generateModel } from '@/lib/generateModel';
 import LiquidGlass from './LiquidGlass';
 
 const SIZE_DOT_PX = { Small: 5, Medium: 9, Large: 14 } as const;
@@ -99,28 +101,13 @@ function ClearButton() {
 }
 
 function SendButton() {
-  const [sending, setSending] = useState(false);
   const hasPaint = usePaintStore((s) => s.strokes.length > 0 || s.currentStroke !== null);
 
-  const handleSend = async () => {
+  const handleSend = () => {
     const dataUrl = exportPaintingToPng();
     if (!dataUrl) return;
-    setSending(true);
-    try {
-      const res = await fetch('/api/analyze-painting', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dataUrl }),
-      });
-      const body = await res.text();
-      if (!res.ok) {
-        console.error(`Analysis failed (${res.status}):`, body);
-        return;
-      }
-      console.log('Analysis result:', JSON.parse(body));
-    } finally {
-      setSending(false);
-    }
+    useGenerationStore.getState().clearError();
+    void generateModel(dataUrl);
   };
 
   return (
@@ -128,39 +115,101 @@ function SendButton() {
       type="button"
       title="Send drawing"
       aria-label="Send drawing"
-      disabled={!hasPaint || sending}
+      disabled={!hasPaint}
       onClick={handleSend}
       className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-white/80 transition enabled:hover:bg-emerald-400/25 enabled:hover:text-emerald-100 focus-visible:outline-2 focus-visible:outline-white/80 disabled:cursor-default disabled:text-white/30"
     >
-      {sending ? <LoaderCircle size={17} className="animate-spin" /> : <Check size={17} />}
+      <Check size={17} />
     </button>
+  );
+}
+
+const STAGE_LABELS: Record<GenerationStage, string> = {
+  analyzing: 'Reading your painting…',
+  preview: 'Sculpting the model…',
+  refine: 'Painting textures…',
+  loading: 'Bringing it in…',
+};
+
+function GenerationProgress() {
+  const glass = useLevaStore((s) => s.glassCard);
+  const stage = useGenerationStore((s) => s.stage);
+  const progress = useGenerationStore((s) => s.progress);
+
+  return (
+    <LiquidGlass {...glass} padding="12px 24px">
+      <div className="flex w-72 flex-col gap-2">
+        <div className="flex items-center justify-between text-[13px] font-medium text-white/80">
+          <span className="flex items-center gap-2">
+            <LoaderCircle size={14} className="animate-spin" />
+            {STAGE_LABELS[stage]}
+          </span>
+          <span className="tabular-nums text-white/60">{Math.round(progress)}%</span>
+        </div>
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/20">
+          <div
+            className="h-full rounded-full bg-white transition-[width] duration-1000 ease-linear"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+      </div>
+    </LiquidGlass>
+  );
+}
+
+function ErrorPill() {
+  const error = useGenerationStore((s) => s.error);
+
+  useEffect(() => {
+    if (!error) return;
+    const t = setTimeout(() => useGenerationStore.getState().clearError(), 6000);
+    return () => clearTimeout(t);
+  }, [error]);
+
+  if (!error) return null;
+  return (
+    <div className="pointer-events-auto absolute -top-12 rounded-full bg-red-950/70 px-4 py-2 text-sm text-red-100 backdrop-blur">
+      {error}
+    </div>
   );
 }
 
 export default function PaintToolbar() {
   const glass = useLevaStore((s) => s.glassCard);
+  const phase = useGenerationStore((s) => s.phase);
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-7 z-10 flex justify-center">
-      <div className="pointer-events-auto flex items-center gap-3">
-        <LiquidGlass {...glass} padding="10px 20px">
-          <div className="flex items-center">
-            <ColorPalette />
-            <Divider />
-            <BrushSizes />
-            <Divider />
-            <OrbitToggle />
-          </div>
-        </LiquidGlass>
+      <div
+        className={`flex items-center gap-3 transition-opacity duration-500 ${
+          phase === 'viewing' ? 'pointer-events-none opacity-0' : 'pointer-events-auto opacity-100'
+        }`}
+      >
+        {phase === 'generating' ? (
+          <GenerationProgress />
+        ) : (
+          <>
+            <LiquidGlass {...glass} padding="10px 20px">
+              <div className="flex items-center">
+                <ColorPalette />
+                <Divider />
+                <BrushSizes />
+                <Divider />
+                <OrbitToggle />
+              </div>
+            </LiquidGlass>
 
-        <LiquidGlass {...glass} padding="10px">
-          <ClearButton />
-        </LiquidGlass>
+            <LiquidGlass {...glass} padding="10px">
+              <ClearButton />
+            </LiquidGlass>
 
-        <LiquidGlass {...glass} padding="10px">
-          <SendButton />
-        </LiquidGlass>
+            <LiquidGlass {...glass} padding="10px">
+              <SendButton />
+            </LiquidGlass>
+          </>
+        )}
       </div>
+      <ErrorPill />
     </div>
   );
 }

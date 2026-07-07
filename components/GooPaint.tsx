@@ -176,7 +176,16 @@ const uniforms = {
   uPixelScale: { value: 0.001 },
   uWet: { value: 0.7 },
   uDebug: { value: 0 },
+  uErode: { value: 0 },
 };
+
+export function setGooErode(v: number) {
+  uniforms.uErode.value = v;
+}
+
+export function getGooErode() {
+  return uniforms.uErode;
+}
 
 const vertexShader = /* glsl */ `
 varying vec3 vWorldPos;
@@ -210,6 +219,7 @@ uniform vec4 uGlobal;
 uniform float uPixelScale;
 uniform float uWet;
 uniform float uDebug;
+uniform float uErode;
 
 vec4 fetchData(int idx, float row) {
   return texture2D(uPoints, vec2((float(idx) + 0.5) / float(MAX_POINTS), row));
@@ -290,7 +300,7 @@ float map(vec3 p) {
     }
     d = smin(d, strokeDist(p, s), SMIN_K);
   }
-  return d;
+  return d + uErode;
 }
 
 vec3 colorAt(vec3 p) {
