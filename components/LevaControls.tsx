@@ -1,17 +1,21 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Leva } from 'leva';
+import { LevaPanel, useCreateStore } from 'leva';
 import { usePaintbrushTweaks } from '@/hooks/leva/usePaintbrushTweaks';
 import { useHdriTweaks } from '@/hooks/leva/useHdriTweaks';
 import { usePaintTweaks } from '@/hooks/leva/usePaintTweaks';
 import { useGlassCardTweaks } from '@/hooks/leva/useGlassCardTweaks';
 
 export default function LevaControls() {
-  usePaintbrushTweaks();
-  useHdriTweaks();
-  usePaintTweaks();
-  useGlassCardTweaks();
+  // Dedicated store + LevaPanel instead of the global <Leva />: hooks bound to a
+  // store are never "global panel" hooks, so leva can't auto-mount its own
+  // #leva__root panel (which ignores `hidden`) on strict-mode/HMR remounts.
+  const store = useCreateStore();
+  usePaintbrushTweaks(store);
+  useHdriTweaks(store);
+  usePaintTweaks(store);
+  useGlassCardTweaks(store);
 
   const [hidden, setHidden] = useState(true);
 
@@ -26,5 +30,5 @@ export default function LevaControls() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  return <Leva collapsed hidden={hidden} />;
+  return <LevaPanel store={store} collapsed hidden={hidden} />;
 }

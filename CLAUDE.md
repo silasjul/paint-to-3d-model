@@ -26,9 +26,9 @@ Controls are split so the panel never resets when the Canvas re-renders. Values 
 Flow: `config → hook → LevaControls → store → consumer`
 
 - **Config** — `configs/<name>Config.ts`. Exports a `<Name>Config` type and a `<NAME>_DEFAULTS` object.
-- **Hook** — `hooks/leva/use<Name>Tweaks.ts`. Calls `useControls('<Label>', schema)` (schema values come from `<NAME>_DEFAULTS`) and mirrors the live values into the store via its setter inside a `useEffect`.
+- **Hook** — `hooks/leva/use<Name>Tweaks.ts`. Takes the leva store as a parameter, calls `useControls('<Label>', schema, folderSettings, { store })` (schema values come from `<NAME>_DEFAULTS`) and mirrors the live values into the zustand store via its setter inside a `useEffect`. The `{ store }` hook setting is required — without it leva treats the hook as global and can auto-mount its own always-visible panel.
 - **Store** — `stores/levaStore.ts`. One typed slice + setter per folder (`<name>` / `set<Name>`), each initialised from its `<NAME>_DEFAULTS`.
-- **LevaControls** — `components/LevaControls.tsx`. Calls every folder hook and renders `<Leva />`. The only place the hooks are called.
+- **LevaControls** — `components/LevaControls.tsx`. Creates the leva store with `useCreateStore()`, passes it to every folder hook and renders `<LevaPanel store={store} />` (hidden by default, toggled with the H key). The only place the hooks are called.
 - **Consumer** — read values anywhere in the Scene with `useLevaStore((s) => s.<name>)`.
 
 `<LevaControls />` is mounted as a sibling of `<Scene />` in `app/page.tsx`, never inside the Canvas.
@@ -37,6 +37,6 @@ Flow: `config → hook → LevaControls → store → consumer`
 
 1. `configs/sphereConfig.ts` — a `SphereConfig` type and `SPHERE_DEFAULTS`.
 2. `stores/levaStore.ts` — add `sphere: SphereConfig` + `setSphere`, initialised to `SPHERE_DEFAULTS`.
-3. `hooks/leva/useSphereTweaks.ts` — copy `useCubeTweaks`, swap in the sphere config and `setSphere`.
-4. `components/LevaControls.tsx` — call `useSphereTweaks()`.
+3. `hooks/leva/useSphereTweaks.ts` — copy an existing tweaks hook, swap in the sphere config and `setSphere`.
+4. `components/LevaControls.tsx` — call `useSphereTweaks(store)`.
 5. Consume it: `const { ... } = useLevaStore((s) => s.sphere)`.

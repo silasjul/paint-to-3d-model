@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
-import { useControls } from 'leva';
+import { useControls, useCreateStore } from 'leva';
 import { PAINTBRUSH_DEFAULTS } from '@/configs/paintbrushConfig';
 import { useLevaStore } from '@/stores/levaStore';
 
-export function usePaintbrushTweaks() {
+export function usePaintbrushTweaks(store: ReturnType<typeof useCreateStore>) {
   const setPaintbrush = useLevaStore((s) => s.setPaintbrush);
 
   const {
@@ -37,7 +37,8 @@ export function usePaintbrushTweaks() {
       tipDip: { value: PAINTBRUSH_DEFAULTS.tipDip, min: 0, max: 2, step: 0.005, label: 'tip dip' },
       tintCoverage: { value: PAINTBRUSH_DEFAULTS.tintCoverage, min: 0, max: 4, step: 0.01, label: 'tint coverage' },
     },
-    { collapsed: true }
+    { collapsed: true },
+    { store }
   );
 
   useEffect(() => {

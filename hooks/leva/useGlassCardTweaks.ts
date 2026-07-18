@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
-import { useControls, folder } from 'leva';
+import { useControls, folder, useCreateStore } from 'leva';
 import { GLASS_CARD_DEFAULTS, type GlassCardConfig } from '@/configs/glassCardConfig';
 import { useLevaStore } from '@/stores/levaStore';
 
-export function useGlassCardTweaks() {
+export function useGlassCardTweaks(store: ReturnType<typeof useCreateStore>) {
   const setGlassCard = useLevaStore((s) => s.setGlassCard);
   const d = GLASS_CARD_DEFAULTS;
 
@@ -34,7 +34,8 @@ export function useGlassCardTweaks() {
         { collapsed: false }
       ),
     },
-    { collapsed: true }
+    { collapsed: true },
+    { store }
   );
 
   useEffect(() => {

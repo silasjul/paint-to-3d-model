@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
-import { useControls } from 'leva';
+import { useControls, useCreateStore } from 'leva';
 import { HDRI_DEFAULTS } from '@/configs/hdriConfig';
 import { useLevaStore } from '@/stores/levaStore';
 
-export function useHdriTweaks() {
+export function useHdriTweaks(store: ReturnType<typeof useCreateStore>) {
   const setHdri = useLevaStore((s) => s.setHdri);
 
   const { background, exposure, intensity, ground, groundHeight, groundRadius, groundScale } =
@@ -18,7 +18,8 @@ export function useHdriTweaks() {
         groundRadius: { value: HDRI_DEFAULTS.groundRadius, min: 1, max: 200, step: 1, label: 'ground radius' },
         groundScale: { value: HDRI_DEFAULTS.groundScale, min: 1, max: 500, step: 1, label: 'ground scale' },
       },
-      { collapsed: true }
+      { collapsed: true },
+      { store }
     );
 
   useEffect(() => {
