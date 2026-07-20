@@ -7,6 +7,7 @@ import { ReinhardToneMapping } from "three";
 import { useLevaStore } from "@/stores/levaStore";
 import { usePaintStore } from "@/stores/paintStore";
 import { useGenerationStore } from "@/stores/generationStore";
+import { useLoadingStore } from "@/stores/loadingStore";
 import Brush from "./Brush";
 import PaintCanvas from "./PaintCanvas";
 import GeneratedModel from "./GeneratedModel";
@@ -40,6 +41,13 @@ function Hdri() {
   );
 }
 
+// Mounts only once every sibling in its Suspense boundary (incl. the HDRI) has resolved
+function AssetsReady() {
+  const setAssetsReady = useLoadingStore((s) => s.setAssetsReady);
+  useEffect(() => setAssetsReady(), [setAssetsReady]);
+  return null;
+}
+
 export default function Scene() {
   const paintMode = usePaintStore((s) => s.paintMode);
   const phase = useGenerationStore((s) => s.phase);
@@ -66,6 +74,7 @@ export default function Scene() {
       <Suspense fallback={null}>
         <Hdri />
         {phase === "painting" && <Brush />}
+        <AssetsReady />
       </Suspense>
       {modelUrl && (
         <Suspense fallback={null}>
